@@ -1,226 +1,147 @@
-# 🌾 Kishana — AI-Powered Agriculture Assistant
+# 🌾 Kishana - AI-Powered Agriculture Assistant
 
-> Smart farming made simple. Detect crop diseases, get AI recommendations, forecast outbreaks, and access the agriculture marketplace — all in one app.
+> **Smart farming starts here.** Kishana is a production-ready Flutter application that empowers Indian farmers with AI-powered crop disease detection, predictive forecasting, voice assistance, and a complete agri-marketplace.
 
 ---
 
-## 🚀 Features
+## ✨ Features
 
 | Feature | Description |
 |---------|-------------|
-| 🔬 **AI Crop Scanner** | CNN + Vision Transformer disease detection from camera/gallery |
-| 🦠 **Disease Detection** | Identify crop diseases, pests, nutrient deficiency, water stress |
-| 💊 **AI Recommendations** | Get exact fertilizer, pesticide, organic alternatives & dosage |
-| 🌦️ **Disease Forecasting** | Predict outbreaks 3-10 days ahead using weather + AI analysis |
-| 🗣️ **AI Voice Assistant** | Speech-to-text/text-to-speech farming chatbot |
-| 🗺️ **Disease Heatmap** | Hyperlocal alerts with Google Maps integration |
-| 🛒 **Marketplace** | Buy fertilizers, seeds, pesticides directly in-app |
-| 📊 **Smart Dashboard** | Crop analytics, scan history, subsidy info |
-| 🔐 **Auth System** | Phone OTP, Email, Google Sign-In via Firebase |
-| 🌍 **Multi-language** | English, Hindi, Kannada, Telugu, Tamil + more |
-
----
+| 🔬 **AI Crop Scanner** | Detect 30+ crop diseases using CNN + Vision Transformer models |
+| 🌦️ **Smart Forecasting** | Predict disease outbreaks 3-10 days ahead using weather data |
+| 🗣️ **AI Voice Assistant** | Ask farming questions in your language with Gemini AI |
+| 🚨 **Hyperlocal Alerts** | Community-powered disease alerts with geo-mapping |
+| 🛒 **Agri Marketplace** | Buy fertilizers, pesticides, seeds from trusted suppliers |
+| 📊 **Smart Dashboard** | Track crop health, scan history, subsidies, and farm stats |
+| 👤 **Profile Management** | Farm details, soil type, irrigation, and crop preferences |
+| 🔔 **Smart Notifications** | Disease alerts, weather warnings, order updates |
 
 ## 🏗️ Architecture
 
 ```
-Clean Architecture + Feature-First Modular Structure
-├── Presentation (UI/Pages)
-├── State Management (Riverpod)
-├── Services (API/AI/Firebase)
-├── Models (Data classes)
-└── Config (Constants/Theme)
-```
-
----
-
-## 📁 Project Structure
-
-```
 lib/
-├── main.dart
+├── main.dart                          # App entry point
+├── config/                            # Firebase config
 ├── core/
-│   ├── constants/app_constants.dart
-│   └── theme/
-│       ├── app_colors.dart
-│       ├── app_text_styles.dart
-│       └── app_theme.dart
-├── config/
-│   └── firebase_config.dart
-├── models/
-│   └── app_models.dart
-├── routes/
-│   └── app_router.dart
-├── services/
-│   ├── ai_service.dart
-│   ├── tflite_service.dart
-│   └── weather_service.dart
-├── widgets/
-│   ├── app_shell.dart
-│   └── common_widgets.dart
-└── features/
-    ├── auth/pages/ (login_page, otp_page)
-    ├── home/pages/ (home_page)
-    ├── scanner/pages/ (scanner_page)
-    ├── ai_detection/pages/ (detection_result_page)
-    ├── recommendation/pages/ (recommendation_page)
-    ├── forecasting/pages/ (forecast_page)
-    ├── assistant/pages/ (assistant_page)
-    ├── alerts/pages/ (alerts_page)
-    ├── marketplace/pages/ (marketplace_page, product_detail_page, cart_page)
-    └── dashboard/pages/ (dashboard_page)
+│   ├── constants/app_constants.dart   # API keys, config
+│   ├── extensions/context_extensions.dart
+│   ├── theme/                         # Colors, themes, text styles
+│   └── utils/app_utils.dart           # Helpers
+├── data/
+│   ├── local_repository.dart          # Hive storage
+│   └── remote_repository.dart         # Firestore operations
+├── features/
+│   ├── auth/                          # Splash, Onboarding, Login, OTP
+│   ├── home/                          # Home, Weather Detail, Notifications
+│   ├── scanner/                       # AI Scanner, Scan History
+│   ├── ai_detection/                  # Detection Results
+│   ├── recommendation/                # Treatment Plans
+│   ├── forecasting/                   # Disease Forecasting
+│   ├── assistant/                     # AI Chatbot
+│   ├── alerts/                        # Disease Alerts, Community Reports
+│   ├── marketplace/                   # Products, Cart, Orders
+│   └── dashboard/                     # Dashboard, Profile Edit
+├── models/                            # Data models
+├── routes/                            # GoRouter config (20 routes)
+├── services/                          # AI, Weather, TFLite, Notifications
+└── widgets/                           # Shared UI components
 ```
 
----
+**Tech Stack:**
+- Flutter 3.16+ / Dart 3.2+
+- Riverpod (State Management)
+- GoRouter (Navigation)
+- Hive (Local Storage)
+- Firebase (Backend)
+- TFLite (On-device ML)
+- Gemini API (AI Chat)
 
-## ⚙️ Setup Instructions
+## 🚀 Quick Start
 
 ### Prerequisites
-
-- Flutter SDK >= 3.16.0
-- Dart SDK >= 3.2.0
+- Flutter SDK ≥ 3.16.0
+- Dart SDK ≥ 3.2.0
 - Android Studio / VS Code
 - Firebase account
-- Google Cloud account (for Maps API)
 
-### 1. Install Flutter
-
-```bash
-# Windows
-git clone https://github.com/flutter/flutter.git -b stable
-# Add flutter/bin to PATH
-
-flutter doctor
-```
-
-### 2. Clone & Setup
+### Setup
 
 ```bash
+# 1. Navigate to project
 cd kishana
+
+# 2. Generate platform files
+flutter create .
+
+# 3. Install dependencies
 flutter pub get
+
+# 4. Configure Firebase
+flutterfire configure
+
+# 5. Add assets
+# - Place Poppins font files in assets/fonts/
+# - Place .tflite model in assets/models/
+
+# 6. Run the app
+flutter run
 ```
 
-### 3. Download Poppins Font
-
-Download from [Google Fonts](https://fonts.google.com/specimen/Poppins) and place in `assets/fonts/`:
-- Poppins-Light.ttf
-- Poppins-Regular.ttf
-- Poppins-Medium.ttf
-- Poppins-SemiBold.ttf
-- Poppins-Bold.ttf
-
-### 4. Firebase Setup
-
-```bash
-# Install Firebase CLI
-npm install -g firebase-tools
-firebase login
-
-# Install FlutterFire CLI
-dart pub global activate flutterfire_cli
-
-# Configure Firebase
-flutterfire configure --project=YOUR_PROJECT_ID
-```
-
-Then in `main.dart`, uncomment:
-```dart
-await Firebase.initializeApp(
-  options: DefaultFirebaseOptions.currentPlatform,
-);
-```
-
-**Enable in Firebase Console:**
-- Authentication → Phone, Email, Google
-- Cloud Firestore → Create database
-- Cloud Storage → Setup rules
-- Cloud Messaging → Enable
-
-### 5. API Keys
-
-Update `lib/core/constants/app_constants.dart`:
-
+### API Keys
+Add your keys in `lib/core/constants/app_constants.dart`:
 ```dart
 static const String geminiApiKey = 'YOUR_GEMINI_API_KEY';
 static const String weatherApiKey = 'YOUR_OPENWEATHERMAP_KEY';
 static const String googleMapsApiKey = 'YOUR_GOOGLE_MAPS_KEY';
 ```
 
-**Get API keys from:**
-- [Google AI Studio](https://aistudio.google.com/) — Gemini API
-- [OpenWeatherMap](https://openweathermap.org/api) — Weather API
-- [Google Cloud Console](https://console.cloud.google.com/) — Maps API
+## 📱 Screens (20 Routes)
 
-### 6. Google Maps Setup
+1. **Splash Screen** — Animated brand introduction
+2. **Onboarding** — 4-page feature tour
+3. **Login** — Phone/Email/Google sign-in
+4. **OTP Verification** — 6-digit code input
+5. **Home** — Dashboard with weather, scanner CTA, tips
+6. **Weather Detail** — Hourly/7-day forecast + farm advisory
+7. **Notifications** — Alerts, weather, orders, tips
+8. **AI Scanner** — Camera-based crop analysis
+9. **Scan History** — Past scan results
+10. **Detection Results** — Disease details + severity
+11. **Recommendation** — AI treatment plan
+12. **Disease Forecast** — Predictive outbreak map
+13. **AI Assistant** — Voice-enabled chatbot
+14. **Disease Alerts** — Geo-mapped outbreak alerts
+15. **Community Report** — Report disease sightings
+16. **Marketplace** — Product browsing + search
+17. **Product Detail** — Product info + reviews
+18. **Cart** — Cart management + checkout
+19. **Order Confirmation** — Success + tracking
+20. **Profile Edit** — Farm & personal details
+21. **Dashboard** — Farm stats, history, subsidies, settings
 
-**Android** — `android/app/src/main/AndroidManifest.xml`:
-```xml
-<meta-data
-  android:name="com.google.android.geo.API_KEY"
-  android:value="YOUR_GOOGLE_MAPS_KEY"/>
-```
+## 🎨 Design System
 
-**iOS** — `ios/Runner/AppDelegate.swift`:
-```swift
-GMSServices.provideAPIKey("YOUR_GOOGLE_MAPS_KEY")
-```
+- **Primary Color:** `#2E7D32` (Agriculture Green)
+- **Font:** Poppins (300-700 weights)
+- **Border Radius:** 12-28px (rounded cards)
+- **Animations:** Fade, slide, pulse, shimmer
+- **Cards:** Glassmorphism with subtle shadows
+- **Icons:** Material Design + emoji accents
 
-### 7. Run
+## 📦 File Count
 
-```bash
-flutter run
-```
-
----
-
-## 🤖 AI Model Integration
-
-### TensorFlow Lite (On-Device)
-1. Train a CNN model (e.g., MobileNetV2, EfficientNet)
-2. Convert to `.tflite` format
-3. Place in `assets/models/crop_disease_model.tflite`
-4. Add labels in `assets/models/labels.txt`
-
-### Gemini API (Cloud)
-- Used for advanced analysis, chat, and disease prediction
-- Configure API key in app constants
-
----
-
-## 📱 Screens
-
-| # | Screen | Description |
-|---|--------|-------------|
-| 1 | Login | Phone OTP, Email, Google Sign-In |
-| 2 | Home | Weather, Scanner CTA, Tips, Market |
-| 3 | Scanner | Camera/Gallery crop capture |
-| 4 | Detection Result | Disease info, severity, treatment |
-| 5 | Recommendation | Products, schedule, organic options |
-| 6 | Forecast | Weather-based disease prediction |
-| 7 | AI Assistant | Voice + chat farming assistant |
-| 8 | Alerts | Disease heatmap, community reports |
-| 9 | Marketplace | E-commerce with cart & checkout |
-| 10 | Dashboard | Profile, stats, history, settings |
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| Framework | Flutter 3.16+ |
-| State | Riverpod |
-| Routing | GoRouter |
-| Backend | Firebase |
-| AI (Cloud) | Gemini API |
-| AI (Device) | TensorFlow Lite |
-| Maps | Google Maps Flutter |
-| Voice | speech_to_text + flutter_tts |
-| Storage | Hive + SharedPreferences |
-| HTTP | Dio |
-
----
+- **46 Dart files**
+- **10 feature modules**
+- **6 Riverpod providers**
+- **4 service classes**
+- **2 data repositories**
+- **20+ routes**
 
 ## 📄 License
 
-MIT License — Built with ❤️ for Indian farmers.
+MIT License — Build freely!
+
+---
+
+Built with 💚 by the Kishana Team

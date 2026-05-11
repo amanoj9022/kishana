@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../widgets/common_widgets.dart';
+import '../../scanner/providers/scanner_provider.dart';
+import '../../alerts/providers/alerts_provider.dart';
 
-class DashboardPage extends StatelessWidget {
+class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final scanCount = ref.watch(scanHistoryProvider).length;
+    final alertCount = ref.watch(activeAlertCountProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -15,32 +22,46 @@ class DashboardPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildProfileHeader(),
+              _buildProfileHeader(context),
               const SizedBox(height: 20),
-              _buildStatCards(),
+              _buildStatCards(scanCount, alertCount),
               const SizedBox(height: 20),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: const Text('Farm Overview', style: TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700)),
+                child: Row(children: [
+                  const Text('Farm Overview', style: TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700)),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => context.push('/profile-edit'),
+                    child: const Text('Edit', style: TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                  ),
+                ]),
               ),
               const SizedBox(height: 12),
               _buildFarmOverview(),
               const SizedBox(height: 20),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: const Text('Scan History', style: TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700)),
+                child: Row(children: [
+                  const Text('Scan History', style: TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700)),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => context.push('/scan-history'),
+                    child: const Text('See all', style: TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                  ),
+                ]),
               ),
               const SizedBox(height: 12),
               _buildScanHistory(),
               const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: const Text('Subsidies & Loans', style: TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700)),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: Text('Subsidies & Loans', style: TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700)),
               ),
               const SizedBox(height: 12),
               _buildSubsidyCards(),
               const SizedBox(height: 20),
-              _buildSettingsSection(),
+              _buildSettingsSection(context),
               const SizedBox(height: 32),
             ],
           ),
@@ -49,7 +70,7 @@ class DashboardPage extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileHeader() {
+  Widget _buildProfileHeader(BuildContext context) {
     return Container(
       margin: const EdgeInsets.all(20),
       padding: const EdgeInsets.all(20),
@@ -74,10 +95,13 @@ class DashboardPage extends StatelessWidget {
               const Text('Prajwal Khened', style: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
               Text('Farmer ID: KA-HBL-2024-0842', style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: Colors.white.withOpacity(0.7))),
             ])),
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(10)),
-              child: const Icon(Icons.edit_rounded, color: Colors.white, size: 18),
+            GestureDetector(
+              onTap: () => context.push('/profile-edit'),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(10)),
+                child: const Icon(Icons.edit_rounded, color: Colors.white, size: 18),
+              ),
             ),
           ]),
           const SizedBox(height: 16),
@@ -110,15 +134,15 @@ class DashboardPage extends StatelessWidget {
     return Container(width: 1, height: 36, color: Colors.white.withOpacity(0.15));
   }
 
-  Widget _buildStatCards() {
+  Widget _buildStatCards(int scanCount, int alertCount) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(children: [
         Expanded(child: _statBox('85', 'Crop Health\nScore', AppColors.success, Icons.favorite_rounded)),
         const SizedBox(width: 12),
-        Expanded(child: _statBox('12', 'Total\nScans', AppColors.info, Icons.document_scanner_rounded)),
+        Expanded(child: _statBox('$scanCount', 'Total\nScans', AppColors.info, Icons.document_scanner_rounded)),
         const SizedBox(width: 12),
-        Expanded(child: _statBox('3', 'Active\nAlerts', AppColors.error, Icons.warning_rounded)),
+        Expanded(child: _statBox('$alertCount', 'Active\nAlerts', AppColors.error, Icons.warning_rounded)),
       ]),
     );
   }
@@ -236,25 +260,28 @@ class DashboardPage extends StatelessWidget {
     );
   }
 
-  Widget _buildSettingsSection() {
+  Widget _buildSettingsSection(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GlassCard(
         padding: const EdgeInsets.all(4),
         child: Column(children: [
-          _settingsItem(Icons.language_rounded, 'Language', 'English'),
-          _settingsItem(Icons.notifications_rounded, 'Notifications', 'On'),
-          _settingsItem(Icons.dark_mode_rounded, 'Dark Mode', 'Off'),
-          _settingsItem(Icons.help_outline_rounded, 'Help & Support', ''),
-          _settingsItem(Icons.info_outline_rounded, 'About Kishana', 'v1.0.0'),
-          _settingsItem(Icons.logout_rounded, 'Logout', '', isDestructive: true),
+          _settingsItem(Icons.language_rounded, 'Language', 'English', onTap: () {}),
+          _settingsItem(Icons.notifications_rounded, 'Notifications', 'On', onTap: () => context.push('/notifications')),
+          _settingsItem(Icons.dark_mode_rounded, 'Dark Mode', 'Off', onTap: () {}),
+          _settingsItem(Icons.help_outline_rounded, 'Help & Support', '', onTap: () {}),
+          _settingsItem(Icons.info_outline_rounded, 'About Kishana', 'v1.0.0', onTap: () {}),
+          _settingsItem(Icons.logout_rounded, 'Logout', '', isDestructive: true, onTap: () {
+            context.go('/login');
+          }),
         ]),
       ),
     );
   }
 
-  Widget _settingsItem(IconData icon, String title, String value, {bool isDestructive = false}) {
+  Widget _settingsItem(IconData icon, String title, String value, {bool isDestructive = false, VoidCallback? onTap}) {
     return ListTile(
+      onTap: onTap,
       leading: Icon(icon, color: isDestructive ? AppColors.error : AppColors.primary, size: 22),
       title: Text(title, style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w500, color: isDestructive ? AppColors.error : AppColors.textPrimary)),
       trailing: value.isNotEmpty

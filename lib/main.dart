@@ -32,6 +32,9 @@ void main() async {
   //   options: DefaultFirebaseOptions.currentPlatform,
   // );
 
+  // TODO: Initialize Notifications
+  // await NotificationService().initialize();
+
   runApp(const ProviderScope(child: KishanaApp()));
 }
 
@@ -43,12 +46,44 @@ class KishanaApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
 
     return MaterialApp.router(
-      title: 'Kishana',
+      title: 'Kishana - AI Agriculture Assistant',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.light,
       routerConfig: router,
+      builder: (context, child) {
+        // Global error widget
+        ErrorWidget.builder = (FlutterErrorDetails details) {
+          return Center(
+            child: Container(
+              margin: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('🌾', style: TextStyle(fontSize: 48)),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Something went wrong',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Please restart the app',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: Colors.grey[600]),
+                  ),
+                ],
+              ),
+            ),
+          );
+        };
+        return child!;
+      },
     );
   }
 }

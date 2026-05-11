@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../widgets/common_widgets.dart';
 
@@ -160,7 +161,7 @@ class AlertsPage extends StatelessWidget {
     return SizedBox(
       width: double.infinity, height: 56,
       child: ElevatedButton.icon(
-        onPressed: () {},
+        onPressed: () => context.push('/community-report'),
         icon: const Icon(Icons.add_alert_rounded, color: Colors.white),
         label: const Text('Report Disease in Your Area', style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
         style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
