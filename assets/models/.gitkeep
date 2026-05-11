@@ -1,0 +1,4 @@
+# Placeholder for TensorFlow Lite models
+# Add your trained models here:
+# - crop_disease_model.tflite (CNN model for disease detection)
+# - labels.txt (class labels)
