@@ -3,14 +3,17 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../widgets/common_widgets.dart';
 
-class DetectionResultPage extends StatefulWidget {
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../scanner/providers/scanner_provider.dart';
+
+class DetectionResultPage extends ConsumerStatefulWidget {
   const DetectionResultPage({super.key});
 
   @override
-  State<DetectionResultPage> createState() => _DetectionResultPageState();
+  ConsumerState<DetectionResultPage> createState() => _DetectionResultPageState();
 }
 
-class _DetectionResultPageState extends State<DetectionResultPage>
+class _DetectionResultPageState extends ConsumerState<DetectionResultPage>
     with SingleTickerProviderStateMixin {
   late AnimationController _animController;
 
@@ -25,6 +28,15 @@ class _DetectionResultPageState extends State<DetectionResultPage>
 
   @override
   Widget build(BuildContext context) {
+    final result = ref.watch(scannerProvider).result;
+    
+    // Fallback if accessed without scanning
+    final diseaseName = result?.diseaseName ?? 'Unknown Disease';
+    final confidence = result?.confidence ?? 0.0;
+    final severity = result?.severity ?? 'low';
+    final description = result?.description ?? 'No description available.';
+    final treatments = result?.treatments ?? ['No immediate treatments specified.'];
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -40,15 +52,15 @@ class _DetectionResultPageState extends State<DetectionResultPage>
                   child: Column(
                     children: [
                       const SizedBox(height: 8),
-                      _buildDiseaseCard(),
+                      _buildDiseaseCard(diseaseName),
                       const SizedBox(height: 20),
-                      _buildConfidenceSection(),
+                      _buildConfidenceSection(confidence, severity),
                       const SizedBox(height: 20),
                       _buildSeverityMeter(),
                       const SizedBox(height: 20),
-                      _buildDescriptionCard(),
+                      _buildDescriptionCard(description),
                       const SizedBox(height: 20),
-                      _buildTreatmentPreview(),
+                      _buildTreatmentPreview(treatments),
                       const SizedBox(height: 24),
                       _buildActionButton(),
                       const SizedBox(height: 32),
@@ -83,7 +95,7 @@ class _DetectionResultPageState extends State<DetectionResultPage>
     );
   }
 
-  Widget _buildDiseaseCard() {
+  Widget _buildDiseaseCard(String diseaseName) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -109,8 +121,7 @@ class _DetectionResultPageState extends State<DetectionResultPage>
                   child: const Text('DISEASE DETECTED', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 1)),
                 ),
                 const SizedBox(height: 8),
-                const Text('Rice Blast', style: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white)),
-                const Text('Magnaporthe oryzae', style: TextStyle(fontFamily: 'Poppins', fontSize: 13, fontStyle: FontStyle.italic, color: Colors.white70)),
+                Text(diseaseName, style: const TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white)),
               ],
             ),
           ),
@@ -119,14 +130,17 @@ class _DetectionResultPageState extends State<DetectionResultPage>
     );
   }
 
-  Widget _buildConfidenceSection() {
+  Widget _buildConfidenceSection(double confidence, String severity) {
+    final confPercent = (confidence * 100).toStringAsFixed(1);
+    final severityText = severity.isNotEmpty ? severity[0].toUpperCase() + severity.substring(1) : 'Unknown';
+    
     return Row(
       children: [
-        Expanded(child: _miniCard('Confidence', '94.7%', AppColors.primary, Icons.verified_rounded)),
+        Expanded(child: _miniCard('Confidence', '$confPercent%', AppColors.primary, Icons.verified_rounded)),
         const SizedBox(width: 12),
         Expanded(child: _miniCard('Health Score', '32/100', AppColors.error, Icons.favorite_rounded)),
         const SizedBox(width: 12),
-        Expanded(child: _miniCard('Severity', 'High', AppColors.warning, Icons.warning_rounded)),
+        Expanded(child: _miniCard('Severity', severityText, AppColors.warning, Icons.warning_rounded)),
       ],
     );
   }
@@ -178,7 +192,7 @@ class _DetectionResultPageState extends State<DetectionResultPage>
     );
   }
 
-  Widget _buildDescriptionCard() {
+  Widget _buildDescriptionCard(String description) {
     return GlassCard(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -191,21 +205,16 @@ class _DetectionResultPageState extends State<DetectionResultPage>
             const Text('About This Disease', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700)),
           ]),
           const SizedBox(height: 14),
-          const Text(
-            'Rice blast is a serious fungal disease caused by Magnaporthe oryzae. It can affect all above-ground parts of the rice plant: leaves, collar, nodes, and panicles. The disease thrives in humid conditions with temperatures between 20-30°C.',
-            style: TextStyle(fontFamily: 'Poppins', fontSize: 13, height: 1.6, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'Symptoms include diamond-shaped lesions with gray centers and brown borders on leaves. Severe infections can cause significant yield losses up to 50-90%.',
-            style: TextStyle(fontFamily: 'Poppins', fontSize: 13, height: 1.6, color: AppColors.textSecondary),
+          Text(
+            description,
+            style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, height: 1.6, color: AppColors.textSecondary),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildTreatmentPreview() {
+  Widget _buildTreatmentPreview(List<String> treatments) {
     return GlassCard(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -218,11 +227,12 @@ class _DetectionResultPageState extends State<DetectionResultPage>
             const Text('Quick Treatment', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700)),
           ]),
           const SizedBox(height: 14),
-          _treatmentRow('💊', 'Tricyclazole 75% WP', 'Fungicide spray @ 0.6g/L'),
-          const Divider(height: 20),
-          _treatmentRow('🌿', 'Neem oil', 'Organic alternative 2ml/L'),
-          const Divider(height: 20),
-          _treatmentRow('💧', 'Reduce irrigation', 'Maintain dry field for 3 days'),
+          ...treatments.map((t) => Column(
+            children: [
+              _treatmentRow('💊', 'Recommended Action', t),
+              const Divider(height: 20),
+            ],
+          )).toList(),
         ],
       ),
     );

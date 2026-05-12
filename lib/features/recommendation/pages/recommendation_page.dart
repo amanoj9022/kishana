@@ -25,11 +25,11 @@ class RecommendationPage extends StatelessWidget {
                     const SizedBox(height: 20),
                     const Text('Recommended Products', style: TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 12),
-                    _buildProductCard('Tricyclazole 75% WP', 'Fungicide', '₹380', '4.5', 'Apply 0.6g/L water, spray twice'),
+                    _buildProductCard('Tricyclazole 75% WP', 'Fungicide', '₹380', '4.5', 'Apply 0.6g/L water, spray twice', 'assets/images/products/bio.png'),
                     const SizedBox(height: 12),
-                    _buildProductCard('Carbendazim 50% WP', 'Fungicide', '₹250', '4.2', 'Apply 1g/L as foliar spray'),
+                    _buildProductCard('Carbendazim 50% WP', 'Fungicide', '₹250', '4.2', 'Apply 1g/L as foliar spray', 'assets/images/products/urea.png'),
                     const SizedBox(height: 12),
-                    _buildProductCard('Neem Oil Organic', 'Bio-Pesticide', '₹420', '4.7', 'Mix 2ml/L, spray every 7 days'),
+                    _buildProductCard('Neem Oil Organic', 'Bio-Pesticide', '₹420', '4.7', 'Mix 2ml/L, spray every 7 days', 'assets/images/products/neem.png'),
                     const SizedBox(height: 20),
                     const Text('Treatment Schedule', style: TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 12),
@@ -80,15 +80,19 @@ class RecommendationPage extends StatelessWidget {
     );
   }
 
-  Widget _buildProductCard(String name, String type, String price, String rating, String usage) {
+  Widget _buildProductCard(String name, String type, String price, String rating, String usage, String imagePath) {
     return GlassCard(
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          Container(
-            width: 60, height: 60,
-            decoration: BoxDecoration(color: AppColors.primarySurface, borderRadius: BorderRadius.circular(14)),
-            child: const Center(child: Text('🧪', style: TextStyle(fontSize: 28))),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Image.asset(
+              imagePath,
+              width: 60,
+              height: 60,
+              fit: BoxFit.cover,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(

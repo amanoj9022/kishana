@@ -76,12 +76,21 @@ class ScannerNotifier extends StateNotifier<ScannerState> {
           return null;
         }
 
+        double parsedConfidence = 0.0;
+        final confData = data['confidence'];
+        if (confData is num) {
+          parsedConfidence = confData.toDouble();
+        } else if (confData is String) {
+          // If Gemini accidentally gives a string like "high", default to 0.85, else parse it
+          parsedConfidence = double.tryParse(confData.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0.85;
+        }
+
         final result = ScanResultModel(
           id: DateTime.now().millisecondsSinceEpoch.toString(),
-          diseaseName: data['diseaseName'] ?? 'Unknown',
-          confidence: (data['confidence'] as num?)?.toDouble() ?? 0.0,
-          severity: data['severity'] ?? 'unknown',
-          description: data['description'] ?? '',
+          diseaseName: data['diseaseName']?.toString() ?? 'Unknown',
+          confidence: parsedConfidence,
+          severity: data['severity']?.toString() ?? 'unknown',
+          description: data['description']?.toString() ?? '',
           treatments: (data['treatments'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
           scannedAt: DateTime.now(),
         );

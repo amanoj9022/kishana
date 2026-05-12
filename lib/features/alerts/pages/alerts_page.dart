@@ -72,15 +72,15 @@ class AlertsPage extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Simulated map grid
-          Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.map_rounded, color: Colors.white24, size: 48),
-              const SizedBox(height: 10),
-              Text('Live Disease Heatmap', style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withOpacity(0.5))),
-              const SizedBox(height: 4),
-              Text('Requires Google Maps API key', style: TextStyle(fontFamily: 'Poppins', fontSize: 11, color: Colors.white.withOpacity(0.3))),
-            ]),
+          // Simulated map background
+          ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Image.asset(
+              'assets/images/heatmap.png',
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.cover,
+            ),
           ),
           // Danger zone indicators
           Positioned(top: 50, left: 60, child: _dangerDot(20, AppColors.error)),

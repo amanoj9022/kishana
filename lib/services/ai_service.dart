@@ -20,7 +20,7 @@ class AiService {
             {
               'parts': [
                 {
-                  'text': 'Analyze this image. First, check if the image contains crop plants, leaves, soil, or plant diseases. If it does NOT contain these, return exactly this JSON: {"error": "Please upload a valid crop image."}. Otherwise, detect any diseases, pest attacks, nutrient deficiency, or water stress. Provide: diseaseName, confidence, severity (low/medium/high/critical), description, and treatments (array of strings) in JSON format.',
+                  'text': 'Analyze this image. First, check if the image contains crop plants, leaves, soil, or plant diseases. If it does NOT contain these, return exactly this JSON: {"error": "Please upload a valid crop image."}. Otherwise, detect any diseases, pest attacks, nutrient deficiency, or water stress. Provide: diseaseName, confidence (as a decimal number between 0 and 1), severity (low/medium/high/critical), description, and treatments (array of strings) in JSON format.',
                 },
                 {
                   'inlineData': {
@@ -34,6 +34,7 @@ class AiService {
           'generationConfig': {
             'temperature': 0.3,
             'maxOutputTokens': 2048,
+            'responseMimeType': 'application/json',
           },
         },
       );
