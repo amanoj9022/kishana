@@ -12,7 +12,7 @@ class AiService {
   Future<Map<String, dynamic>> analyzeCropImage(String base64Image) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
-        '${AppConstants.geminiBaseUrl}/models/gemini-1.5-flash:generateContent',
+        '${AppConstants.geminiBaseUrl}/models/gemini-2.5-flash:generateContent',
         queryParameters: {'key': AppConstants.geminiApiKey},
         options: Options(headers: {'Content-Type': 'application/json'}),
         data: {
@@ -67,7 +67,7 @@ class AiService {
       });
 
       final response = await _dio.post<Map<String, dynamic>>(
-        '${AppConstants.geminiBaseUrl}/models/gemini-1.5-flash:generateContent',
+        '${AppConstants.geminiBaseUrl}/models/gemini-2.5-flash:generateContent',
         queryParameters: {'key': AppConstants.geminiApiKey},
         data: {
           'contents': contents,
@@ -101,7 +101,7 @@ class AiService {
   }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
-        '${AppConstants.geminiBaseUrl}/models/gemini-1.5-flash:generateContent',
+        '${AppConstants.geminiBaseUrl}/models/gemini-2.5-flash:generateContent',
         queryParameters: {'key': AppConstants.geminiApiKey},
         data: {
           'contents': [
