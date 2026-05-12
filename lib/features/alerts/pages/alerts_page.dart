@@ -39,7 +39,7 @@ class AlertsPage extends StatelessWidget {
                     const SizedBox(height: 10),
                     _communityReport('Lakshmi D.', 'Belgaum', 'Yellowing of sugarcane leaves', '1d ago'),
                     const SizedBox(height: 20),
-                    _buildReportButton(),
+                    _buildReportButton(context),
                     const SizedBox(height: 32),
                   ],
                 ),
@@ -157,7 +157,7 @@ class AlertsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildReportButton() {
+  Widget _buildReportButton(BuildContext context) {
     return SizedBox(
       width: double.infinity, height: 56,
       child: ElevatedButton.icon(

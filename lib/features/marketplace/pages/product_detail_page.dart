@@ -40,7 +40,8 @@ class ProductDetailPage extends StatelessWidget {
                   Container(
                     height: 220, width: double.infinity,
                     decoration: BoxDecoration(color: AppColors.primarySurface, borderRadius: BorderRadius.circular(24)),
-                    child: const Center(child: Text('🧪', style: TextStyle(fontSize: 80))),
+                    clipBehavior: Clip.antiAlias,
+                    child: Image.asset('assets/images/products/npk.png', fit: BoxFit.cover),
                   ),
                   const SizedBox(height: 20),
                   // Name & Price

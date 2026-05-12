@@ -25,16 +25,16 @@ class UserModel {
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
-      uid: json['uid'] ?? '',
-      name: json['name'] ?? '',
-      phone: json['phone'] ?? '',
-      email: json['email'],
-      aadhaar: json['aadhaar'],
-      location: json['location'],
-      profileImage: json['profileImage'],
-      farmSize: json['farmSize'],
-      primaryCrop: json['primaryCrop'],
-      createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : null,
+      uid: json['uid']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      phone: json['phone']?.toString() ?? '',
+      email: json['email']?.toString(),
+      aadhaar: json['aadhaar']?.toString(),
+      location: json['location']?.toString(),
+      profileImage: json['profileImage']?.toString(),
+      farmSize: json['farmSize']?.toString(),
+      primaryCrop: json['primaryCrop']?.toString(),
+      createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt'].toString()) : null,
     );
   }
 
@@ -75,14 +75,14 @@ class ScanResultModel {
 
   factory ScanResultModel.fromJson(Map<String, dynamic> json) {
     return ScanResultModel(
-      id: json['id'] ?? '',
-      diseaseName: json['diseaseName'] ?? '',
-      confidence: (json['confidence'] ?? 0).toDouble(),
-      severity: json['severity'] ?? 'low',
-      description: json['description'] ?? '',
-      treatments: List<String>.from(json['treatments'] ?? []),
-      imageUrl: json['imageUrl'],
-      scannedAt: DateTime.parse(json['scannedAt'] ?? DateTime.now().toIso8601String()),
+      id: json['id']?.toString() ?? '',
+      diseaseName: json['diseaseName']?.toString() ?? '',
+      confidence: (json['confidence'] as num?)?.toDouble() ?? 0.0,
+      severity: json['severity']?.toString() ?? 'low',
+      description: json['description']?.toString() ?? '',
+      treatments: (json['treatments'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      imageUrl: json['imageUrl']?.toString(),
+      scannedAt: DateTime.tryParse(json['scannedAt']?.toString() ?? '') ?? DateTime.now(),
     );
   }
 
@@ -125,16 +125,16 @@ class ProductModel {
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      description: json['description'] ?? '',
-      category: json['category'] ?? '',
-      price: (json['price'] ?? 0).toDouble(),
-      originalPrice: json['originalPrice']?.toDouble(),
-      rating: (json['rating'] ?? 0).toDouble(),
-      reviewCount: json['reviewCount'] ?? 0,
-      imageUrl: json['imageUrl'],
-      inStock: json['inStock'] ?? true,
+      id: json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      category: json['category']?.toString() ?? '',
+      price: (json['price'] as num?)?.toDouble() ?? 0.0,
+      originalPrice: (json['originalPrice'] as num?)?.toDouble(),
+      rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
+      reviewCount: (json['reviewCount'] as num?)?.toInt() ?? 0,
+      imageUrl: json['imageUrl']?.toString(),
+      inStock: json['inStock'] as bool? ?? true,
     );
   }
 
@@ -177,15 +177,15 @@ class AlertModel {
 
   factory AlertModel.fromJson(Map<String, dynamic> json) {
     return AlertModel(
-      id: json['id'] ?? '',
-      diseaseName: json['diseaseName'] ?? '',
-      location: json['location'] ?? '',
-      latitude: (json['latitude'] ?? 0).toDouble(),
-      longitude: (json['longitude'] ?? 0).toDouble(),
-      severity: json['severity'] ?? 'low',
-      description: json['description'] ?? '',
-      distanceKm: (json['distanceKm'] ?? 0).toDouble(),
-      reportedAt: DateTime.parse(json['reportedAt'] ?? DateTime.now().toIso8601String()),
+      id: json['id']?.toString() ?? '',
+      diseaseName: json['diseaseName']?.toString() ?? '',
+      location: json['location']?.toString() ?? '',
+      latitude: (json['latitude'] as num?)?.toDouble() ?? 0.0,
+      longitude: (json['longitude'] as num?)?.toDouble() ?? 0.0,
+      severity: json['severity']?.toString() ?? 'low',
+      description: json['description']?.toString() ?? '',
+      distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 0.0,
+      reportedAt: DateTime.tryParse(json['reportedAt']?.toString() ?? '') ?? DateTime.now(),
     );
   }
 }

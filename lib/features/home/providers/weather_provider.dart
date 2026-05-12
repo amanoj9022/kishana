@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../services/weather_service.dart';
+import '../../../services/weather_service.dart';
 
 /// Weather state
 class WeatherState {
@@ -58,11 +58,11 @@ class WeatherNotifier extends StateNotifier<WeatherState> {
       final data = await _weatherService.getCurrentWeather(lat, lon);
       state = state.copyWith(
         isLoading: false,
-        temperature: (data['main']?['temp'] ?? 28).toDouble(),
-        humidity: (data['main']?['humidity'] ?? 72).toDouble(),
-        windSpeed: (data['wind']?['speed'] ?? 12).toDouble(),
-        condition: data['weather']?[0]?['description'] ?? 'Clear',
-        location: data['name'] ?? 'Unknown',
+        temperature: (data['main']?['temp'] as num?)?.toDouble() ?? 28.0,
+        humidity: (data['main']?['humidity'] as num?)?.toDouble() ?? 72.0,
+        windSpeed: (data['wind']?['speed'] as num?)?.toDouble() ?? 12.0,
+        condition: (data['weather'] as List<dynamic>?)?.firstOrNull?['description']?.toString() ?? 'Clear',
+        location: data['name']?.toString() ?? 'Unknown',
       );
     } catch (e) {
       // Use dummy data on error

@@ -18,7 +18,7 @@ class LocalRepository {
     final box = await Hive.openBox(_userBoxName);
     final data = box.get('current_user');
     if (data != null) {
-      return UserModel.fromJson(Map<String, dynamic>.from(data));
+      return UserModel.fromJson(Map<String, dynamic>.from(data as Map));
     }
     return null;
   }
@@ -37,7 +37,7 @@ class LocalRepository {
     final data = box.get('history', defaultValue: []);
     if (data is List) {
       return data
-          .map((e) => ScanResultModel.fromJson(Map<String, dynamic>.from(e)))
+          .map((e) => ScanResultModel.fromJson(Map<String, dynamic>.from(e as Map)))
           .toList();
     }
     return [];

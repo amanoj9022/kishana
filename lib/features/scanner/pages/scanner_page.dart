@@ -1,24 +1,55 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:typed_data';
+import 'dart:convert';
+import 'package:image_picker/image_picker.dart';
+import 'package:camera/camera.dart';
+import '../../../core/theme/app_colors.dart';
+import '../providers/scanner_provider.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:camera/camera.dart';
 import '../../../core/theme/app_colors.dart';
 
-class ScannerPage extends StatefulWidget {
+class ScannerPage extends ConsumerStatefulWidget {
   const ScannerPage({super.key});
 
   @override
-  State<ScannerPage> createState() => _ScannerPageState();
+  ConsumerState<ScannerPage> createState() => _ScannerPageState();
 }
 
-class _ScannerPageState extends State<ScannerPage>
+class _ScannerPageState extends ConsumerState<ScannerPage>
     with TickerProviderStateMixin {
   bool _isScanning = false;
   bool _imageSelected = false;
+  Uint8List? _imageBytes;
+  final ImagePicker _picker = ImagePicker();
+  
+  CameraController? _cameraController;
+  List<CameraDescription>? _cameras;
+
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
+
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final XFile? image = await _picker.pickImage(source: source);
+      if (image != null) {
+        final bytes = await image.readAsBytes();
+        setState(() {
+          _imageBytes = bytes;
+          _imageSelected = true;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error picking image: $e');
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    _initCamera();
     _pulseController = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 1500),
     )..repeat(reverse: true);
@@ -27,8 +58,24 @@ class _ScannerPageState extends State<ScannerPage>
     );
   }
 
+  Future<void> _initCamera() async {
+    try {
+      _cameras = await availableCameras();
+      if (_cameras != null && _cameras!.isNotEmpty) {
+        _cameraController = CameraController(_cameras![0], ResolutionPreset.medium);
+        await _cameraController!.initialize();
+        if (mounted) {
+          setState(() {});
+        }
+      }
+    } catch (e) {
+      debugPrint('Error initializing camera: $e');
+    }
+  }
+
   @override
   void dispose() {
+    _cameraController?.dispose();
     _pulseController.dispose();
     super.dispose();
   }
@@ -105,27 +152,46 @@ class _ScannerPageState extends State<ScannerPage>
                   ),
                   child: Center(
                     child: _imageSelected
-                        ? const Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text('🌿', style: TextStyle(fontSize: 72)),
-                              SizedBox(height: 12),
-                              Text('Crop Image Selected', style: TextStyle(
-                                fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white70,
-                              )),
-                            ],
-                          )
-                        : const Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.camera_alt_rounded, color: Colors.white24, size: 64),
-                              SizedBox(height: 16),
-                              Text('Point camera at crop\nor upload an image',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(fontFamily: 'Poppins', fontSize: 15, color: Colors.white38, fontWeight: FontWeight.w500),
+                        ? (_imageBytes != null 
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(26),
+                                child: Image.memory(
+                                  _imageBytes!,
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                ),
+                              )
+                            : const Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text('🌿', style: TextStyle(fontSize: 72)),
+                                  SizedBox(height: 12),
+                                  Text('Crop Image Selected', style: TextStyle(
+                                    fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white70,
+                                  )),
+                                ],
+                              ))
+                        : (_cameraController != null && _cameraController!.value.isInitialized)
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(26),
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  child: CameraPreview(_cameraController!),
+                                ),
+                              )
+                            : const Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.camera_alt_rounded, color: Colors.white24, size: 64),
+                                  SizedBox(height: 16),
+                                  Text('Connecting to camera...',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(fontFamily: 'Poppins', fontSize: 15, color: Colors.white38, fontWeight: FontWeight.w500),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
                   ),
                 ),
               );
@@ -173,7 +239,7 @@ class _ScannerPageState extends State<ScannerPage>
             children: [
               Expanded(
                 child: GestureDetector(
-                  onTap: () => setState(() => _imageSelected = true),
+                  onTap: () => _pickImage(ImageSource.gallery),
                   child: Container(
                     height: 56,
                     decoration: BoxDecoration(color: Colors.white.withOpacity(0.1), borderRadius: BorderRadius.circular(16)),
@@ -189,7 +255,7 @@ class _ScannerPageState extends State<ScannerPage>
               Expanded(
                 flex: 2,
                 child: GestureDetector(
-                  onTap: _handleScan,
+                  onTap: _handlePrimaryButton,
                   child: Container(
                     height: 56,
                     decoration: BoxDecoration(
@@ -222,11 +288,82 @@ class _ScannerPageState extends State<ScannerPage>
     );
   }
 
-  void _handleScan() {
-    if (_isScanning) { setState(() => _isScanning = false); return; }
-    setState(() { _imageSelected = true; _isScanning = true; });
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) { setState(() => _isScanning = false); context.push('/detection-result'); }
-    });
+  void _handlePrimaryButton() async {
+    if (_isScanning) {
+      setState(() => _isScanning = false);
+      return;
+    }
+    if (!_imageSelected) {
+      if (_cameraController != null && _cameraController!.value.isInitialized) {
+        try {
+          final XFile file = await _cameraController!.takePicture();
+          final bytes = await file.readAsBytes();
+          setState(() {
+            _imageBytes = bytes;
+            _imageSelected = true;
+          });
+        } catch (e) {
+          debugPrint('Error capturing: $e');
+        }
+      } else {
+        await _pickImage(ImageSource.camera);
+      }
+    } else {
+      if (_imageBytes == null) return;
+      setState(() { _isScanning = true; });
+      final base64Image = base64Encode(_imageBytes!);
+      
+      final result = await ref.read(scannerProvider.notifier).startScan(base64Image);
+      
+      if (mounted) {
+        setState(() => _isScanning = false);
+        if (result != null) {
+          context.push('/detection-result');
+        } else {
+          final error = ref.read(scannerProvider).error;
+          if (error != null) {
+            showDialog(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                backgroundColor: const Color(0xFF1A2E1A),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 64),
+                    const SizedBox(height: 16),
+                    Text(
+                      error,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                        onPressed: () {
+                          setState(() { _imageSelected = false; _imageBytes = null; });
+                          Navigator.of(ctx).pop();
+                        },
+                        child: const Text('Try Again', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15)),
+                      ),
+                    )
+                  ],
+                ),
+              ),
+            );
+          }
+        }
+      }
+    }
   }
 }

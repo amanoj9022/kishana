@@ -7,7 +7,7 @@ class AppConstants {
   static const String appVersion = '1.0.0';
 
   // API Keys (use environment variables in production)
-  static const String geminiApiKey = 'YOUR_GEMINI_API_KEY';
+  static const String geminiApiKey = 'AIzaSyBEWItn2zUjIaJ9PG1PA61a8SyTTCS3LFU';
   static const String openAiApiKey = 'YOUR_OPENAI_API_KEY';
   static const String weatherApiKey = 'YOUR_WEATHER_API_KEY';
   static const String googleMapsApiKey = 'YOUR_GOOGLE_MAPS_API_KEY';

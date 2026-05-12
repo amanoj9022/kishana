@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../services/ai_service.dart';
+import '../../../services/ai_service.dart';
 
 /// Chat message model
 class ChatMessage {

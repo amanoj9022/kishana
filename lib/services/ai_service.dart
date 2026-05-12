@@ -11,19 +11,20 @@ class AiService {
   /// Analyze crop image using Gemini Vision API
   Future<Map<String, dynamic>> analyzeCropImage(String base64Image) async {
     try {
-      final response = await _dio.post(
+      final response = await _dio.post<Map<String, dynamic>>(
         '${AppConstants.geminiBaseUrl}/models/gemini-1.5-flash:generateContent',
         queryParameters: {'key': AppConstants.geminiApiKey},
+        options: Options(headers: {'Content-Type': 'application/json'}),
         data: {
           'contents': [
             {
               'parts': [
                 {
-                  'text': 'Analyze this crop image. Detect any diseases, pest attacks, nutrient deficiency, or water stress. Provide: disease name, confidence score, severity (low/medium/high/critical), description, and treatment recommendations in JSON format.',
+                  'text': 'Analyze this image. First, check if the image contains crop plants, leaves, soil, or plant diseases. If it does NOT contain these, return exactly this JSON: {"error": "Please upload a valid crop image."}. Otherwise, detect any diseases, pest attacks, nutrient deficiency, or water stress. Provide: diseaseName, confidence, severity (low/medium/high/critical), description, and treatments (array of strings) in JSON format.',
                 },
                 {
-                  'inline_data': {
-                    'mime_type': 'image/jpeg',
+                  'inlineData': {
+                    'mimeType': 'image/jpeg',
                     'data': base64Image,
                   },
                 },
@@ -36,7 +37,13 @@ class AiService {
           },
         },
       );
-      return response.data;
+      return response.data ?? {};
+    } on DioException catch (e) {
+      print('=== GEMINI API DIO ERROR ===');
+      print(e.response?.statusCode);
+      print(e.response?.data);
+      print('============================');
+      throw Exception('AI analysis failed: ${e.response?.data ?? e.message}');
     } catch (e) {
       throw Exception('AI analysis failed: $e');
     }
@@ -59,7 +66,7 @@ class AiService {
         'parts': [{'text': message}],
       });
 
-      final response = await _dio.post(
+      final response = await _dio.post<Map<String, dynamic>>(
         '${AppConstants.geminiBaseUrl}/models/gemini-1.5-flash:generateContent',
         queryParameters: {'key': AppConstants.geminiApiKey},
         data: {
@@ -74,9 +81,9 @@ class AiService {
         },
       );
 
-      final candidates = response.data['candidates'] as List;
-      if (candidates.isNotEmpty) {
-        return candidates[0]['content']['parts'][0]['text'] ?? 'No response';
+      final candidates = response.data?['candidates'] as List?;
+      if (candidates != null && candidates.isNotEmpty) {
+        return candidates[0]['content']?['parts']?[0]?['text']?.toString() ?? 'No response';
       }
       return 'Sorry, I could not process your request.';
     } catch (e) {
@@ -93,7 +100,7 @@ class AiService {
     required String cropType,
   }) async {
     try {
-      final response = await _dio.post(
+      final response = await _dio.post<Map<String, dynamic>>(
         '${AppConstants.geminiBaseUrl}/models/gemini-1.5-flash:generateContent',
         queryParameters: {'key': AppConstants.geminiApiKey},
         data: {
@@ -114,7 +121,7 @@ class AiService {
           ],
         },
       );
-      return response.data;
+      return response.data ?? {};
     } catch (e) {
       throw Exception('Prediction failed: $e');
     }

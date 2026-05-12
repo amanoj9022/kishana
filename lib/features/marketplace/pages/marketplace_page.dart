@@ -15,12 +15,12 @@ class _MarketplacePageState extends State<MarketplacePage> {
   final _categories = ['All', 'Fertilizers', 'Pesticides', 'Seeds', 'Bio', 'Equipment'];
 
   final _products = [
-    _Product('NPK 19-19-19', 'Premium Fertilizer', '₹850', '₹999', '4.5', 'fertilizer'),
-    _Product('Neem Oil 100%', 'Organic Pesticide', '₹420', '₹550', '4.7', 'pesticide'),
-    _Product('Hybrid Tomato Seeds', 'High Yield Variety', '₹320', '₹400', '4.3', 'seeds'),
-    _Product('Trichoderma Viride', 'Bio-Fungicide', '₹280', '₹350', '4.6', 'bio'),
-    _Product('Urea 46-0-0', 'Nitrogen Fertilizer', '₹650', '₹750', '4.2', 'fertilizer'),
-    _Product('DAP 18-46-0', 'Phosphorus Rich', '₹1,200', '₹1,400', '4.4', 'fertilizer'),
+    _Product('NPK 19-19-19', 'Premium Fertilizer', '₹850', '₹999', '4.5', 'fertilizer', 'assets/images/products/npk.png'),
+    _Product('Neem Oil 100%', 'Organic Pesticide', '₹420', '₹550', '4.7', 'pesticide', 'assets/images/products/neem.png'),
+    _Product('Hybrid Tomato Seeds', 'High Yield Variety', '₹320', '₹400', '4.3', 'seeds', 'assets/images/products/seeds.png'),
+    _Product('Trichoderma Viride', 'Bio-Fungicide', '₹280', '₹350', '4.6', 'bio', 'assets/images/products/bio.png'),
+    _Product('Urea 46-0-0', 'Nitrogen Fertilizer', '₹650', '₹750', '4.2', 'fertilizer', 'assets/images/products/urea.png'),
+    _Product('DAP 18-46-0', 'Phosphorus Rich', '₹1,200', '₹1,400', '4.4', 'fertilizer', 'assets/images/products/dap.png'),
   ];
 
   @override
@@ -124,14 +124,18 @@ class _MarketplacePageState extends State<MarketplacePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Image placeholder
+                // Product Image
                 Container(
                   height: 110,
-                  decoration: BoxDecoration(
-                    color: AppColors.primarySurface,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                   ),
-                  child: Center(child: Text(_getEmoji(p.type), style: const TextStyle(fontSize: 40))),
+                  clipBehavior: Clip.antiAlias,
+                  child: Image.asset(
+                    p.imageUrl,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.all(12),
@@ -179,6 +183,6 @@ class _MarketplacePageState extends State<MarketplacePage> {
 }
 
 class _Product {
-  final String name, desc, price, originalPrice, rating, type;
-  _Product(this.name, this.desc, this.price, this.originalPrice, this.rating, this.type);
+  final String name, desc, price, originalPrice, rating, type, imageUrl;
+  _Product(this.name, this.desc, this.price, this.originalPrice, this.rating, this.type, this.imageUrl);
 }

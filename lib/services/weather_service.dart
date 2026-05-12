@@ -12,13 +12,13 @@ class WeatherService {
   /// Fetch current weather data
   Future<Map<String, dynamic>> getCurrentWeather(double lat, double lon) async {
     try {
-      final response = await _dio.get('/weather', queryParameters: {
+      final response = await _dio.get<Map<String, dynamic>>('/weather', queryParameters: {
         'lat': lat,
         'lon': lon,
         'appid': AppConstants.weatherApiKey,
         'units': 'metric',
       });
-      return response.data;
+      return response.data ?? {};
     } catch (e) {
       throw Exception('Failed to fetch weather: $e');
     }
@@ -27,13 +27,13 @@ class WeatherService {
   /// Fetch 7-day forecast
   Future<Map<String, dynamic>> getForecast(double lat, double lon) async {
     try {
-      final response = await _dio.get('/forecast', queryParameters: {
+      final response = await _dio.get<Map<String, dynamic>>('/forecast', queryParameters: {
         'lat': lat,
         'lon': lon,
         'appid': AppConstants.weatherApiKey,
         'units': 'metric',
       });
-      return response.data;
+      return response.data ?? {};
     } catch (e) {
       throw Exception('Failed to fetch forecast: $e');
     }
